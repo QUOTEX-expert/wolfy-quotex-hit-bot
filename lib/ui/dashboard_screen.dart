@@ -269,7 +269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _limitationsCard() => const _Panel(
         title: 'WHAT THIS MODE CAN / CANNOT DO',
-        child: const Column(
+        child: Column(
           children: [
             _CapabilityRow(icon: Icons.check_circle_outline_rounded, color: _lime, text: 'Read visible text and numeric labels from the shared screen using on-device OCR.'),
             SizedBox(height: 10),
