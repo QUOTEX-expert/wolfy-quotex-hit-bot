@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -490,7 +489,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final stale = _lastTickAt[_selectedAsset.finnhubSymbol];
     return _Panel(
       title: 'LIVE MARKET',
-      trailing: _sessionLabel(_selectedAsset),
+      trailing: Text(_sessionLabel(_selectedAsset), style: const TextStyle(color: _muted, fontSize: 9, fontWeight: FontWeight.w700)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -498,7 +497,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<Asset>(
-                  value: _selectedAsset,
+                  initialValue: _selectedAsset,
                   decoration: const InputDecoration(labelText: 'ASSET', isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 11)),
                   dropdownColor: _surface,
                   items: Asset.all.map((asset) => DropdownMenuItem(value: asset, child: Text(asset.symbol))).toList(),
@@ -508,7 +507,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: DropdownButtonFormField<TimeFrame>(
-                  value: _timeFrame,
+                  initialValue: _timeFrame,
                   decoration: const InputDecoration(labelText: 'TIMEFRAME', isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 11)),
                   dropdownColor: _surface,
                   items: TimeFrame.values.map((frame) => DropdownMenuItem(value: frame, child: Text(frame.label))).toList(),
@@ -536,7 +535,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               _metric('TREND', _selectedAnalysis?.signal.trend ?? _trendFromBacktest(buffer), _trendColor(_selectedAnalysis?.signal.trend ?? _trendFromBacktest(buffer))),
               const SizedBox(width: 16),
-              _metric('BACKTEST', backtest?.winRate == null ? '—' : '${(backtest!.winRate! * 100).toStringAsFixed(1)}%', _lime),
+              _metric('BACKTEST', backtest?.winRate == null ? '—' : '${(backtest.winRate! * 100).toStringAsFixed(1)}%', _lime),
             ],
           ),
           const SizedBox(height: 14),
@@ -589,7 +588,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Icon(
                   wait
                       ? Icons.hourglass_bottom_rounded
-                      : signal?.direction == MarketSignal.buy
+                      : signal.direction == MarketSignal.buy
                           ? Icons.north_east_rounded
                           : Icons.south_east_rounded,
                   color: signalColor,
@@ -600,7 +599,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(wait ? 'WAIT / SKIP' : signal!.direction.name.toUpperCase(), style: TextStyle(color: signalColor, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                      Text(wait ? 'WAIT / SKIP' : signal.direction.name.toUpperCase(), style: TextStyle(color: signalColor, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                       const SizedBox(height: 3),
                       Text(wait ? 'No qualified entry now' : 'NEXT CANDLE ENTRY • manual only', style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w600)),
                     ],

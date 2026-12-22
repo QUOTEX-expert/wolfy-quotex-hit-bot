@@ -118,8 +118,8 @@ class TechnicalIndicators {
   }
 
   static List<double> _macdSeries(List<double> values) {
-    final shortAlpha = 2 / 13;
-    final longAlpha = 2 / 27;
+    const shortAlpha = 2 / 13;
+    const longAlpha = 2 / 27;
     var shortEma = values.first;
     var longEma = values.first;
     final result = <double>[];
