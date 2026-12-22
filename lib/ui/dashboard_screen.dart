@@ -28,16 +28,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _subscription = _reader.readouts.listen((readout) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _latestReadout = readout;
         _state = ScreenCaptureState.reading;
       });
     }, onError: (Object error) {
-      if (mounted) setState(() {
-        _state = ScreenCaptureState.error;
-        _message = 'Screen reading failed: $error';
-      });
+      if (mounted) {
+        setState(() {
+          _state = ScreenCaptureState.error;
+          _message = 'Screen reading failed: $error';
+        });
+      }
     });
   }
 
@@ -57,15 +61,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : 'Screen sharing was not approved. No screen content was read.';
       });
     } on PlatformException catch (error) {
-      if (mounted) setState(() {
-        _state = ScreenCaptureState.error;
-        _message = error.message ?? 'Android could not start screen reading.';
-      });
+      if (mounted) {
+        setState(() {
+          _state = ScreenCaptureState.error;
+          _message = error.message ?? 'Android could not start screen reading.';
+        });
+      }
     } catch (error) {
-      if (mounted) setState(() {
-        _state = ScreenCaptureState.error;
-        _message = 'Could not start screen reading: $error';
-      });
+      if (mounted) {
+        setState(() {
+          _state = ScreenCaptureState.error;
+          _message = 'Could not start screen reading: $error';
+        });
+      }
     }
   }
 
@@ -269,7 +277,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             SizedBox(height: 10),
             _CapabilityRow(icon: Icons.block_rounded, color: Color(0xFFFF8588), text: 'No access to hidden Quotex data, account details, exact candles, or trade execution.'),
             SizedBox(height: 10),
-            _CapabilityRow(icon: Icons.hourglass_empty_rounded, color: _muted, text: 'No directional signal unless candle direction can be validated. Current screen-text mode always returns WAIT.'),
+            const _CapabilityRow(icon: Icons.hourglass_empty_rounded, color: _muted, text: 'No directional signal unless candle direction can be validated. Current screen-text mode always returns WAIT.'),
           ],
         ),
       );

@@ -27,7 +27,10 @@ class QuotexScreenReader {
   static const _methods = MethodChannel('com.wolfyquotex/screen_capture');
   static const _events = EventChannel('com.wolfyquotex/screen_readouts');
 
-  Stream<ScreenReadout> get readouts => _events.receiveBroadcastStream().whereType<Map<Object?, Object?>>().map(ScreenReadout.fromMap);
+  Stream<ScreenReadout> get readouts => _events
+      .receiveBroadcastStream()
+      .where((event) => event is Map)
+      .map((event) => ScreenReadout.fromMap(Map<Object?, Object?>.from(event as Map)));
 
   Future<bool> start() async => await _methods.invokeMethod<bool>('start') ?? false;
 
