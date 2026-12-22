@@ -9,36 +9,11 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 
 class MainActivity : FlutterActivity() {
-    private lateinit var screenCaptureLauncher: ActivityResultLauncher<Intent>
     private var pendingStartResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
-        screenCaptureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val pending = pendingStartResult
-            pendingStartResult = null
-            if (result.resultCode != Activity.RESULT_OK || result.data == null) {
-                pending?.success(false)
-                return@registerForActivityResult
-            }
-            val serviceIntent = Intent(this, ScreenCaptureService::class.java).apply {
-                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
-                putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
-            }
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    startForegroundService(serviceIntent)
-                } else {
-                    startService(serviceIntent)
-                }
-                pending?.success(true)
-            } catch (error: Exception) {
-                pending?.error("CAPTURE_START_FAILED", error.message, null)
-            }
-        }
         super.onCreate(savedInstanceState)
     }
 
@@ -53,7 +28,8 @@ class MainActivity : FlutterActivity() {
                     }
                     pendingStartResult = result
                     val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                    screenCaptureLauncher.launch(manager.createScreenCaptureIntent())
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_CODE_SCREEN_CAPTURE)
                 }
                 "stop" -> {
                     stopService(Intent(this, ScreenCaptureService::class.java))
@@ -73,6 +49,33 @@ class MainActivity : FlutterActivity() {
         })
     }
 
+    @Deprecated("Android requires the MediaProjection consent result from this activity callback.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_CODE_SCREEN_CAPTURE) return
+
+        val pending = pendingStartResult
+        pendingStartResult = null
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            pending?.success(false)
+            return
+        }
+        val serviceIntent = Intent(this, ScreenCaptureService::class.java).apply {
+            putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+            putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+            pending?.success(true)
+        } catch (error: Exception) {
+            pending?.error("CAPTURE_START_FAILED", error.message, null)
+        }
+    }
+
     override fun onDestroy() {
         if (isFinishing) stopService(Intent(this, ScreenCaptureService::class.java))
         pendingStartResult?.error("ACTIVITY_CLOSED", "The screen capture request was cancelled because the app closed.", null)
@@ -83,5 +86,6 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val METHOD_CHANNEL = "com.wolfyquotex/screen_capture"
         private const val EVENT_CHANNEL = "com.wolfyquotex/screen_readouts"
+        private const val REQUEST_CODE_SCREEN_CAPTURE = 8202
     }
 }

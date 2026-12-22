@@ -29,6 +29,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.plugin.common.EventChannel
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.Executor
 
 class ScreenCaptureService : Service() {
     private var projection: MediaProjection? = null
@@ -36,6 +37,7 @@ class ScreenCaptureService : Service() {
     private var imageReader: ImageReader? = null
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
+    private val workerExecutor = Executor { command -> worker?.post(command) }
     private var recognizer: TextRecognizer? = null
     private val processing = AtomicBoolean(false)
     private var lastProcessedAt = 0L
@@ -106,14 +108,15 @@ class ScreenCaptureService : Service() {
         stopped = false
         recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        projection = manager.getMediaProjection(resultCode, resultData).also { activeProjection ->
-            activeProjection.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() {
-                    stopCapture()
-                    stopSelf()
-                }
-            }, Handler(Looper.getMainLooper()))
-        }
+        val activeProjection = manager.getMediaProjection(resultCode, resultData)
+            ?: throw IllegalStateException("Android did not provide a screen capture session.")
+        projection = activeProjection
+        activeProjection.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                stopCapture()
+                stopSelf()
+            }
+        }, Handler(Looper.getMainLooper()))
 
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
@@ -125,7 +128,7 @@ class ScreenCaptureService : Service() {
         workerThread = HandlerThread("WolfyScreenReader").apply { start() }
         worker = Handler(workerThread!!.looper)
         imageReader!!.setOnImageAvailableListener({ reader -> processLatestImage(reader) }, worker)
-        virtualDisplay = projection!!.createVirtualDisplay(
+        virtualDisplay = activeProjection.createVirtualDisplay(
             "WolfyScreenReadout",
             width,
             height,
@@ -167,7 +170,7 @@ class ScreenCaptureService : Service() {
             return
         }
         activeRecognizer.process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener(worker!!) { recognized ->
+            .addOnSuccessListener(workerExecutor) { recognized ->
                 val lines = recognized.textBlocks.flatMap { it.lines }
                     .filter { line ->
                         val bounds = line.boundingBox ?: return@filter false
@@ -194,10 +197,10 @@ class ScreenCaptureService : Service() {
                     eventSink?.success(result)
                 }
             }
-            .addOnFailureListener(worker!!) {
+            .addOnFailureListener(workerExecutor) {
                 emitError("On-device text recognition failed.")
             }
-            .addOnCompleteListener(worker!!) {
+            .addOnCompleteListener(workerExecutor) {
                 bitmap.recycle()
                 processing.set(false)
             }
