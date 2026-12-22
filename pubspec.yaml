@@ -1,7 +1,7 @@
 name: wolfy_quotex_hit_bot
-description: Independent market analysis and backtesting assistant. Not affiliated with Quotex.
+description: User-approved local screen text reader for visible trading charts. Not affiliated with Quotex.
 publish_to: none
-version: 1.0.1+2
+version: 1.1.0+3
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -10,8 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_secure_storage: ^9.2.4
-  shared_preferences: ^2.3.3
 
 dev_dependencies:
   flutter_test:
