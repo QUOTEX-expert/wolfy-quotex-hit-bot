@@ -486,6 +486,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final price = _prices[_selectedAsset.finnhubSymbol];
     final buffer = _buffers[_selectedAsset.finnhubSymbol];
     final backtest = _backtests[_selectedAsset.finnhubSymbol];
+    final backtestWinRate = backtest?.winRate;
     final stale = _lastTickAt[_selectedAsset.finnhubSymbol];
     return _Panel(
       title: 'LIVE MARKET',
@@ -535,7 +536,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               _metric('TREND', _selectedAnalysis?.signal.trend ?? _trendFromBacktest(buffer), _trendColor(_selectedAnalysis?.signal.trend ?? _trendFromBacktest(buffer))),
               const SizedBox(width: 16),
-              _metric('BACKTEST', backtest?.winRate == null ? '—' : '${(backtest.winRate! * 100).toStringAsFixed(1)}%', _lime),
+              _metric('BACKTEST', backtestWinRate == null ? '—' : '${(backtestWinRate * 100).toStringAsFixed(1)}%', _lime),
             ],
           ),
           const SizedBox(height: 14),

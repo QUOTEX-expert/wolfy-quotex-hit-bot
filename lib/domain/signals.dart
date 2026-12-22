@@ -122,17 +122,18 @@ class SignalEngine {
     final setup = findSetup(candles);
     final bin = setup == null ? null : calibration[setup.calibrationProfile];
     final calibrated = bin != null && bin.samples >= minCalibrationSamples;
+    final hitRate = bin?.hitRate ?? 0;
     final canTrade = setup != null &&
         calibrated &&
-        bin.hitRate >= minCalibratedWinRate;
+        hitRate >= minCalibratedWinRate;
     final reason = setup == null
         ? _rejectionReason(candles, report)
         : !calibrated
-            ? 'Calibration pending: ${bin.samples}/$minCalibrationSamples resolved outcomes for this confirmation profile.'
-            : bin.hitRate < minCalibratedWinRate
+            ? 'Calibration pending: ${bin?.samples ?? 0}/$minCalibrationSamples resolved outcomes for this confirmation profile.'
+            : hitRate < minCalibratedWinRate
                 ? 'Backtest calibration below the 55% research threshold.'
-                : 'Multi-indicator setup; calibration uses ${bin.samples} backtest/forward outcomes.';
-    final direction = canTrade && setup != null ? setup.direction : MarketSignal.wait;
+                : 'Multi-indicator setup; calibration uses ${bin?.samples ?? 0} backtest/forward outcomes.';
+    final direction = canTrade ? setup.direction : MarketSignal.wait;
     final formatted = Signal(
       asset: asset.symbol,
       timeFrame: timeFrame.label,
@@ -140,13 +141,13 @@ class SignalEngine {
       entryTiming: canTrade ? EntryTiming.nextCandle : EntryTiming.none,
       entryPrice: canTrade ? candles.last.close : null,
       expiry: timeFrame.duration,
-      confidence: canTrade ? bin.hitRate * 100 : null,
+      confidence: canTrade ? hitRate * 100 : null,
       trend: report?.trend ?? 'Insufficient data',
       confirmations: setup?.confirmations ?? const [],
-      risk: canTrade && setup != null ? setup.risk : RiskLevel.unavailable,
+      risk: canTrade ? setup.risk : RiskLevel.unavailable,
       generatedAt: generatedAt,
       reason: reason,
-      calibrationSamples: calibrated ? bin.samples : 0,
+      calibrationSamples: bin?.samples ?? 0,
     );
     return SignalAnalysis(signal: formatted, indicators: report, setup: setup, rejectionReason: canTrade ? null : reason);
   }
