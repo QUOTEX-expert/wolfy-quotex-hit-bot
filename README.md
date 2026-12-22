@@ -42,17 +42,17 @@ An independent Android market-analysis assistant with a dark Wolfy dashboard, Fi
 
 6. In the app, tap the key icon, enter your Finnhub token, and choose **Save & Connect**. The token is not embedded in the APK.
 
-To build a local debug APK:
+To build optimized release APKs for Android device architectures:
 
 ```sh
-flutter build apk --debug
+flutter build apk --release --split-per-abi
 ```
 
-The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`.
+The APKs are written to `build/app/outputs/flutter-apk/`. Most modern Android phones use `app-arm64-v8a-release.apk`; older 32-bit Android devices use `app-armeabi-v7a-release.apk`. Use `app-x86_64-release.apk` for x86-64 Android devices/emulators.
 
-## Build APK with GitHub Actions
+## Build APKs with GitHub Actions
 
-Push the project to a GitHub repository or use **Actions → Android debug APK → Run workflow**. The workflow runs `flutter analyze`, `flutter test`, and `flutter build apk --debug`. Download `wolfy-quotex-hit-bot-debug-apk` from the completed run's Artifacts section. No API token is needed to build.
+Push the project to a GitHub repository or use **Actions → Android APK → Run workflow**. The workflow runs `flutter analyze`, `flutter test`, and `flutter build apk --release --split-per-abi`. Download `wolfy-quotex-hit-bot-release-apks` from the completed run's Artifacts section. No API token is needed to build.
 
 ## Market data and signal behavior
 

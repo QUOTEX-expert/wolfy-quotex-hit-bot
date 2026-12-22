@@ -1,4 +1,4 @@
-name: Android debug APK
+name: Android APK
 
 on:
   push:
@@ -28,11 +28,11 @@ jobs:
         run: flutter analyze
       - name: Run tests
         run: flutter test
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build optimized release APKs
+        run: flutter build apk --release --split-per-abi
       - uses: actions/upload-artifact@v4
         with:
-          name: wolfy-quotex-hit-bot-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: wolfy-quotex-hit-bot-release-apks
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
           retention-days: 14
