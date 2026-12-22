@@ -132,7 +132,7 @@ class SignalEngine {
             ? 'Calibration pending: ${bin?.samples ?? 0}/$minCalibrationSamples resolved outcomes for this confirmation profile.'
             : hitRate < minCalibratedWinRate
                 ? 'Backtest calibration below the 55% research threshold.'
-                : 'Multi-indicator setup; calibration uses ${bin?.samples ?? 0} backtest/forward outcomes.';
+                : 'Multi-indicator setup; calibration uses ${bin.samples} backtest/forward outcomes.';
     final direction = canTrade ? setup.direction : MarketSignal.wait;
     final formatted = Signal(
       asset: asset.symbol,
