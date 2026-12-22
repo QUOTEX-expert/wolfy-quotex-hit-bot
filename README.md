@@ -50,6 +50,8 @@ flutter build apk --release --split-per-abi
 
 The APKs are written to `build/app/outputs/flutter-apk/`. Most modern Android phones use `app-arm64-v8a-release.apk`; older 32-bit Android devices use `app-armeabi-v7a-release.apk`. Use `app-x86_64-release.apk` for x86-64 Android devices/emulators.
 
+When installing on a phone, start with the ARM64 APK for most Android devices. If Android reports a signature conflict with an older Wolfy build, uninstall the earlier copy and then install this APK. This CI build uses a debug certificate for local testing; a store-distributed app should use a privately managed release-signing key.
+
 ## Build APKs with GitHub Actions
 
 Push the project to a GitHub repository or use **Actions → Android APK → Run workflow**. The workflow runs `flutter analyze`, `flutter test`, and `flutter build apk --release --split-per-abi`. Download `wolfy-quotex-hit-bot-release-apks` from the completed run's Artifacts section. No API token is needed to build.
