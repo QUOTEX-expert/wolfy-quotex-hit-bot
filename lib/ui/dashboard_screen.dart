@@ -271,8 +271,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         title: 'WHAT THIS MODE CAN / CANNOT DO',
         child: const Column(
           children: [
-            const _CapabilityRow(icon: Icons.check_circle_outline_rounded, color: _lime, text: 'Read visible text and numeric labels from the shared screen using on-device OCR.'),
-            SizedBox(height: 10),
+            _CapabilityRow(icon: Icons.check_circle_outline_rounded, color: _lime, text: 'Read visible text and numeric labels from the shared screen using on-device OCR.'),
+            const SizedBox(height: 10),
             _CapabilityRow(icon: Icons.remove_circle_outline_rounded, color: Color(0xFFFFC857), text: 'OCR may misread prices, OTC labels, chart text, or UI overlays. Verify values yourself.'),
             SizedBox(height: 10),
             _CapabilityRow(icon: Icons.block_rounded, color: Color(0xFFFF8588), text: 'No access to hidden Quotex data, account details, exact candles, or trade execution.'),
